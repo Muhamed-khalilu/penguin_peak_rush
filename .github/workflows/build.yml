@@ -1,0 +1,31 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Extract project
+        run: |
+          SRC=$(find . -name penguin_peak_rush.zip -not -path './.git/*' | head -n 1)
+          test -n "$SRC" || { echo "penguin_peak_rush.zip not found"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/src"
+          if [ -d "$SRC" ]; then cp -r "$SRC/." "$RUNNER_TEMP/src/"; else unzip -q "$SRC" -d "$RUNNER_TEMP/src"; fi
+          DIR=$(dirname "$(find "$RUNNER_TEMP/src" -name settings.gradle.kts | head -n 1)")
+          echo "PROJECT=$DIR" >> "$GITHUB_ENV"
+      - name: Build
+        run: gradle -p "$PROJECT" assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PenguinPeakRush-apk
+          path: ${{ env.PROJECT }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
