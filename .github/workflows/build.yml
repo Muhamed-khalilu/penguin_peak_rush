@@ -1,6 +1,3 @@
-# -*- coding: utf-8 -*-
-# Wild Rush - SELECTIVE asset downloader for Pydroid 3 (standard library only).
-# Downloads only a few needed CC0 files, never whole packs.
 import os, re, sys, json, time, shutil, zipfile, tempfile, urllib.request, urllib.parse, html
 
 BASE = "https://opengameart.org"
@@ -11,7 +8,6 @@ ROOT = ""
 REPORT = []
 MANIFEST = []
 
-# (page, folder, name patterns (empty = any), max files, kind)
 JOBS = [
     ("/content/car-kit", "models/cars", ["race", "sport", "sedan"], 6, "model"),
     ("/content/racing-kit", "models/track", ["barrier", "finish", "road", "tree", "flag"], 8, "model"),
