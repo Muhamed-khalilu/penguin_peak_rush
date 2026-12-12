@@ -22,8 +22,14 @@ jobs:
           if [ -d "$SRC" ]; then cp -r "$SRC/." "$RUNNER_TEMP/src/"; else unzip -q "$SRC" -d "$RUNNER_TEMP/src"; fi
           DIR=$(dirname "$(find "$RUNNER_TEMP/src" -name settings.gradle.kts | head -n 1)")
           echo "PROJECT=$DIR" >> "$GITHUB_ENV"
-      - name: Build
-        run: gradle -p "$PROJECT" assembleDebug --stacktrace
+      - name: Build (with retry)
+        run: |
+          for i in 1 2 3; do
+            gradle -p "$PROJECT" assembleDebug --stacktrace && exit 0
+            echo "Attempt $i failed, waiting before retry"
+            sleep $((i * 45))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: PenguinPeakRush-apk
